@@ -1,26 +1,131 @@
 # Bank Customer Churn Prediction
 
-This project predicts whether a banking customer is likely to stay or churn using machine learning. The model uses customer details such as credit score, geography, gender, age, tenure, account balance, number of products, credit card ownership, active member status, and estimated salary. Along with the final prediction, the project also returns a churn probability and assigns a risk band as Low Churn Risk, Medium Churn Risk, or High Churn Risk.
+A machine learning project that predicts whether a banking customer is likely to leave the bank. This project uses customer profile and account information to classify customers as either staying or churning, and also assigns a churn risk band to support customer retention decisions.
 
-The purpose of this project is to support customer retention in the banking domain. Banks can use churn prediction to identify customers who are more likely to leave and take early action through personalized offers, customer outreach, or improved service support.
+## Project Purpose
 
-## Tools Used
+Customer churn is a major business problem in banking because losing customers can reduce revenue and increase acquisition costs. This project helps identify customers who are more likely to leave so the bank can take action earlier through targeted outreach, better service, or personalized retention offers.
 
-Python, pandas, scikit-learn, FastAPI, Uvicorn, joblib, and Jupyter Notebook.
+The goal of this project is to demonstrate a complete machine learning workflow:
 
-## Dataset
+- Data cleaning
+- Exploratory analysis
+- Feature preprocessing
+- Model training
+- Model comparison
+- Risk band classification
+- Model saving
+- FastAPI deployment
+- Real-time prediction testing
 
-The dataset contains banking customer information. The target column is `Exited`.
+This project is designed as a portfolio project for data analyst, business analyst, risk analyst, and banking-related co-op roles.
 
-`Exited = 0` means the customer stayed.
+## Key Features
 
-`Exited = 1` means the customer churned.
+### Customer Churn Prediction
 
-The main input columns are `CreditScore`, `Geography`, `Gender`, `Age`, `Tenure`, `Balance`, `NumOfProducts`, `HasCrCard`, `IsActiveMember`, and `EstimatedSalary`.
+The model predicts whether a customer is likely to:
 
-## Project Structure
+- Stay
+- Churn
+
+The target column is `Exited`.
 
 ```text
+0 = Customer stayed
+1 = Customer churned
+Churn Probability
+
+The model also returns a churn probability between 0 and 1.
+
+Example:
+
+0.939 = 93.9% chance of churn
+Risk Band Classification
+
+The churn probability is converted into a business-friendly risk band:
+
+Churn Probability	Risk Band
+0.00 - 0.29	Low Churn Risk
+0.30 - 0.59	Medium Churn Risk
+0.60 - 1.00	High Churn Risk
+
+This makes the model easier to understand for customer retention and business teams.
+
+FastAPI Deployment
+
+The final trained model is deployed using FastAPI. Users can enter customer details through the API documentation page and receive a real-time prediction.
+
+The API returns:
+
+Prediction
+Churn probability
+Risk band
+Tech Stack
+Area	Tools
+Programming Language	Python
+Data Processing	pandas, NumPy
+Machine Learning	scikit-learn
+Model Saving	joblib
+API Framework	FastAPI
+API Server	Uvicorn
+Development	Jupyter Notebook, VS Code
+Version Control	Git, GitHub
+Dataset
+
+The dataset contains banking customer information.
+
+Main columns:
+
+Column	Description
+CreditScore	Customer credit score
+Geography	Customer country
+Gender	Customer gender
+Age	Customer age
+Tenure	Number of years with the bank
+Balance	Customer account balance
+NumOfProducts	Number of bank products used
+HasCrCard	Whether the customer has a credit card
+IsActiveMember	Whether the customer is active
+EstimatedSalary	Estimated yearly salary
+Exited	Churn target
+Project Architecture
+Raw Customer Dataset
+        |
+        v
+Data Cleaning
+        |
+        v
+Cleaned Dataset
+        |
+        v
+Feature Preprocessing
+        |
+        |-- Numeric Scaling
+        |-- Categorical Encoding
+        |
+        v
+Model Training
+        |
+        |-- Logistic Regression
+        |-- Random Forest
+        |-- Gradient Boosting
+        |
+        v
+Model Evaluation
+        |
+        v
+Best Model Selection
+        |
+        v
+Saved Model
+        |
+        v
+FastAPI Prediction Endpoint
+        |
+        v
+Churn Prediction + Probability + Risk Band
+Folder Structure
 bank-customer-churn-prediction/
 │
 ├── app/
@@ -28,7 +133,9 @@ bank-customer-churn-prediction/
 │
 ├── data/
 │   ├── raw/
+│   │   └── Churn_Modelling.csv
 │   └── processed/
+│       └── cleaned_churn_data.csv
 │
 ├── models/
 │   └── churn_model.pkl
@@ -48,69 +155,124 @@ bank-customer-churn-prediction/
 ├── README.md
 ├── requirements.txt
 └── .gitignore
-How the Project Works
+Module Breakdown
+src/data_cleaning.py
 
-The project starts with the raw customer churn dataset stored in data/raw/Churn_Modelling.csv. The data_cleaning.py script removes unnecessary columns such as customer ID, surname, and unnamed index columns, then saves the cleaned dataset as data/processed/cleaned_churn_data.csv.
+Loads the raw dataset, removes unnecessary columns such as customer ID, surname, and unnamed index columns, then saves the cleaned dataset.
 
-The train_model.py script loads the cleaned dataset, separates the input features from the target column, splits the data into training and testing sets, applies preprocessing, trains the machine learning model, evaluates the model, and saves the final trained model as models/churn_model.pkl.
+src/train_model.py
 
-The model uses preprocessing for both numeric and categorical data. Numeric columns are scaled using StandardScaler, and categorical columns such as Geography and Gender are converted into numeric format using OneHotEncoder.
+Loads the cleaned dataset, applies preprocessing, trains the final model, evaluates performance, and saves the trained model.
 
-Three models were tested: Logistic Regression, Random Forest, and Gradient Boosting. Gradient Boosting was selected as the best model because it gave the strongest overall performance.
+src/predict.py
 
-Model Performance
+Loads the saved model and runs a sample customer prediction from the command line.
+
+src/risk_bands.py
+
+Contains the logic for converting churn probability into Low, Medium, or High Churn Risk.
+
+app/main.py
+
+Runs the FastAPI application and exposes the /predict endpoint for real-time churn prediction.
+
+notebooks/churn_analysis.ipynb
+
+Contains the notebook-based development workflow, including data loading, cleaning, model testing, and evaluation.
+
+Models Tested
+
+Three machine learning models were tested and compared.
+
 Model	Accuracy	ROC-AUC	Churn Recall	Churn F1
 Logistic Regression	0.81	0.7747	0.19	0.28
 Random Forest	0.86	0.8522	0.46	0.58
 Gradient Boosting	0.87	0.8708	0.49	0.60
 
-The final selected model was Gradient Boosting Classifier with 87% accuracy and 0.8708 ROC-AUC.
+The best-performing model was:
 
-Risk Band Logic
+Gradient Boosting Classifier
 
-The model returns a churn probability between 0 and 1. This probability is converted into a business-friendly churn risk band.
+Final performance:
 
-Churn Probability	Risk Band
-0.00 - 0.29	Low Churn Risk
-0.30 - 0.59	Medium Churn Risk
-0.60 - 1.00	High Churn Risk
+Accuracy: 87%
+ROC-AUC: 0.8708
+Churn Recall: 0.49
+Churn F1-score: 0.60
 
-For example, if a customer receives a churn probability of 0.939, the system classifies that customer as High Churn Risk.
+Gradient Boosting was selected because it achieved the strongest overall performance among the tested models.
 
-How to Run the Project
-
-First, install the required dependencies.
-
+How to Run Locally
+1. Clone the repository
+git clone <your-repository-url>
+cd bank-customer-churn-prediction
+2. Install dependencies
 pip install -r requirements.txt
+3. Add the dataset
 
-Place the dataset file inside the following folder:
+Place the dataset file here:
 
 data/raw/Churn_Modelling.csv
 
-Run the data cleaning script:
+The filename must be exactly:
 
+Churn_Modelling.csv
+4. Clean the data
 python src/data_cleaning.py
 
-Run the model training script:
+Expected output:
 
+Data cleaning completed successfully.
+Cleaned dataset saved to data/processed/cleaned_churn_data.csv
+5. Train the model
 python src/train_model.py
 
-Run a sample prediction:
+Expected output includes:
 
+Confusion Matrix
+Classification Report
+ROC-AUC Score
+Model trained and saved successfully.
+
+The trained model is saved here:
+
+models/churn_model.pkl
+6. Run a sample prediction
 cd src
 python predict.py
+
+Expected output:
+
+Prediction: Churn
+Churn Probability: 0.939
+Risk Band: High Churn Risk
 
 Return to the main project folder:
 
 cd ..
-
-Run the FastAPI app:
-
+7. Run the FastAPI app
 python -m uvicorn app.main:app --reload
 
-Open the API documentation in your browser:
+The API will run at:
+
+http://127.0.0.1:8000
+
+Open the API documentation:
 
 http://127.0.0.1:8000/docs
+API Usage
+
+Open the FastAPI documentation page and use:
+
+POST /predict
+
+Click:
+
+Try it out
+
+Enter customer details and click:
+
+Execute
 API Input Example
 {
   "CreditScore": 550,
@@ -132,28 +294,117 @@ API Output Example
 }
 Input Rules
 
-Geography should be one of: France, Germany, or Spain.
+Use the same format as the training data.
 
-Gender should be either Male or Female.
+Valid Geography values:
 
-HasCrCard should be 1 for Yes and 0 for No.
+France
+Germany
+Spain
 
-IsActiveMember should be 1 for Yes and 0 for No.
+Valid Gender values:
 
-NumOfProducts should usually be 1, 2, 3, or 4.
+Male
+Female
 
-Input values are case-sensitive. For example, use France instead of france, and use Female instead of female.
+Binary fields:
 
+HasCrCard:
+1 = Yes
+0 = No
+
+IsActiveMember:
+1 = Yes
+0 = No
+
+NumOfProducts should usually be:
+
+1, 2, 3, or 4
+
+Important: input values are case-sensitive.
+
+Correct:
+
+France
+Female
+
+Incorrect:
+
+france
+female
 Business Value
 
-This project helps banks identify customers who may leave. By using churn probability and risk bands, banking teams can focus on high-risk customers and take retention actions earlier. This can support customer outreach, targeted offers, and better customer relationship management.
+This project helps banks identify customers who may leave. By using churn probability and risk bands, customer retention teams can focus on high-risk customers first.
 
-Key Skills Demonstrated
+Possible business actions include:
 
-This project demonstrates data cleaning, supervised machine learning, classification model evaluation, preprocessing pipelines, model saving with joblib, business risk banding, and API deployment using FastAPI.
+Contacting high-risk customers
+Offering personalized retention plans
+Improving customer engagement
+Reviewing inactive customers
+Creating targeted retention campaigns
+Reducing customer acquisition cost by retaining existing customers
+Current Limitations
 
-Resume Bullets
+The current API expects exact category values such as France, Germany, Spain, Male, and Female. Lowercase values such as france or female may cause errors unless input validation is added.
 
-Developed a banking customer churn prediction system using Python, pandas, scikit-learn, and FastAPI to identify high-risk customers based on credit score, age, tenure, balance, product usage, and activity status.
+The model is trained on a sample banking dataset, so it should be treated as a portfolio project and not as a production banking model.
 
-Compared Logistic Regression, Random Forest, and Gradient Boosting models, achieving 87% accuracy and 0.8708 ROC-AUC with churn risk bands to support customer retention strategy.
+Future Improvements
+
+Planned improvements include:
+
+Add input validation for lowercase values
+Add better API error messages
+Add SHAP explainability
+Add MLflow experiment tracking
+Add feature importance charts
+Add a Streamlit dashboard
+Deploy the API to a cloud platform
+Add automated testing
+Portfolio Value
+
+This project demonstrates practical machine learning and banking analytics skills, including:
+
+Data cleaning
+Feature preprocessing
+Classification modeling
+Model comparison
+Evaluation using accuracy, recall, F1-score, and ROC-AUC
+Risk band classification
+Model saving and loading
+FastAPI deployment
+Real-time prediction testing
+
+It is especially relevant for roles such as:
+
+Data Analyst Co-op
+Business Analyst Co-op
+Risk Analyst Co-op
+Banking Technology Co-op
+Machine Learning Intern
+Business Intelligence Co-op
+Interview Explanation
+
+A clear way to explain this project:
+
+I built a banking customer churn prediction project using Python and scikit-learn. The project uses customer information such as credit score, age, balance, tenure, number of products, and active member status to predict whether a customer is likely to churn. I tested Logistic Regression, Random Forest, and Gradient Boosting models, and selected Gradient Boosting as the best model based on ROC-AUC and classification performance. I also added churn risk bands to make the output more useful for business users and deployed the final model using FastAPI for real-time predictions.
+
+Status
+
+Current version: Working machine learning MVP completed.
+
+Completed features:
+
+Data cleaning script
+Jupyter notebook analysis
+Logistic Regression model
+Random Forest model
+Gradient Boosting model
+Model comparison
+Saved final model
+Risk band logic
+Sample prediction script
+FastAPI app
+API testing through Swagger UI
+GitHub-ready README
